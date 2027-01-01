@@ -47,6 +47,10 @@
       user-select: text;
     }
 
+    @media print {
+      body { display: none !important; }
+    }
+
     img {
       -webkit-user-drag: none;
       user-drag: none;
@@ -489,7 +493,7 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 44px;
+      gap: 56px;
       padding-bottom: 120px;
       will-change: transform;
     }
@@ -708,18 +712,24 @@
       // Basic client-side anti-save / anti-inspect deterrents
       document.addEventListener('contextmenu', (e) => e.preventDefault());
       document.addEventListener('dragstart', (e) => e.preventDefault());
+      document.addEventListener('copy', (e) => {
+        if (document.activeElement !== nameInput) e.preventDefault();
+      });
+      document.addEventListener('cut', (e) => {
+        if (document.activeElement !== nameInput) e.preventDefault();
+      });
       document.addEventListener('keydown', (e) => {
         const k = e.key ? e.key.toUpperCase() : '';
         if (
           k === 'F12' ||
           (e.ctrlKey && e.shiftKey && (k === 'I' || k === 'J' || k === 'C')) ||
-          (e.ctrlKey && (k === 'U' || k === 'S'))
+          (e.ctrlKey && (k === 'U' || k === 'S' || k === 'P'))
         ) {
           e.preventDefault();
         }
       });
 
-      const PBKDF2_ITERS = 350000;
+      const PBKDF2_ITERS = 450000;
       // Minimal 0.05s silent WAV to synchronously unlock mobile autoplay on tap
       const SILENT_WAV =
         'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
@@ -1210,7 +1220,7 @@
           const targetCenterY =
             viewH * 0.5 - (bigWrap.offsetTop + bigWrap.offsetHeight * 0.5);
 
-          const scrollDuration = 13800; // smooth movie credits roll
+          const scrollDuration = 24000; // slow, emotional movie credits roll
           const scrollStart = performance.now();
 
           function rollCredits(now) {
@@ -1218,9 +1228,9 @@
             const t = Math.min(1, Math.max(0, (now - scrollStart) / scrollDuration));
             // Smooth linear scroll with gentle ease-out as centerpiece name arrives in center
             const eased =
-              t < 0.85
-                ? t / 0.85 * 0.92
-                : 0.92 + (1 - Math.pow(1 - (t - 0.85) / 0.15, 2)) * 0.08;
+              t < 0.88
+                ? t / 0.88 * 0.92
+                : 0.92 + (1 - Math.pow(1 - (t - 0.88) / 0.12, 2)) * 0.08;
             const y = startY + (targetCenterY - startY) * eased;
             creditsTrack.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
 
@@ -1242,7 +1252,7 @@
                 schedule(() => {
                   replayBtn.classList.remove('hidden');
                 }, 1400, token);
-              }, 2300, token);
+              }, 2800, token);
             }
           }
 
