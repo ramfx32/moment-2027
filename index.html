@@ -524,8 +524,8 @@
       height: 100%;
       padding: 0 24px;
       overflow: hidden;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
       opacity: 1;
       transition: opacity 1.4s ease;
     }
@@ -541,7 +541,7 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 56px;
+      gap: 64px;
       padding-bottom: 120px;
       will-change: transform;
     }
@@ -1286,7 +1286,7 @@
           const targetCenterY =
             viewH * 0.5 - (bigWrap.offsetTop + bigWrap.offsetHeight * 0.5);
 
-          const scrollDuration = 34000; // slow, emotional movie credits roll
+          const scrollDuration = 54000; // extra slow, comfortable reading pace
           const scrollStart = performance.now();
 
           function rollCredits(now) {
