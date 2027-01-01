@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <meta name="theme-color" content="#09030b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>For You ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #08020a;
+      --bg-wine: #190615;
+      --rose-glow: #ff4d7e;
+      --pink-soft: #ff9ebc;
+      --gold-warm: #ffd88a;
+      --text-main: #fff8fa;
+      --text-muted: rgba(255, 228, 238, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    input {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    img {
+      -webkit-user-drag: none;
+      user-drag: none;
+      pointer-events: none;
+    }
+
+    /* Ambient romantic radial aura */
+    .ambient-aura {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(255, 65, 118, 0.16) 0%, transparent 52%),
+        radial-gradient(circle at 18% 78%, rgba(214, 40, 92, 0.14) 0%, transparent 48%),
+        radial-gradient(circle at 82% 72%, rgba(255, 200, 118, 0.10) 0%, transparent 46%),
+        radial-gradient(ellipse at 50% 50%, #1b0617 0%, #0d030d 55%, #050106 100%);
+    }
+
+    /* Blurred ambient photo backdrop sits BELOW #hearts-canvas so glowing hearts always shine */
+    #photo-ambient {
+      position: fixed;
+      inset: -10%;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      filter: blur(38px) brightness(0.32) saturate(1.15);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease, filter 2s ease;
+    }
+
+    #photo-ambient.visible {
+      opacity: 0.72;
+    }
+
+    #photo-ambient.clear-mode {
+      filter: blur(34px) brightness(0.45) saturate(1.15);
+      opacity: 0.78;
+    }
+
+    /* Glowing hearts canvas always runs visibly behind & around stages */
+    #hearts-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Delicate sparse glowing hearts drifting softly over outer edges */
+    #hearts-fg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Stage wrapper */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+
+    .stage.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ================= GATE SCREEN ================= */
+    .gate-card {
+      width: 100%;
+      max-width: 390px;
+      padding: 36px 26px 30px;
+      border-radius: 28px;
+      background: rgba(24, 8, 22, 0.62);
+      border: 1px solid rgba(255, 145, 185, 0.24);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.68),
+        0 0 55px rgba(255, 62, 118, 0.16),
+        inset 0 1px 0 rgba(255, 220, 234, 0.14);
+      text-align: center;
+      position: relative;
+      transition: transform 0.35s ease;
+    }
+
+    .gate-card.shake {
+      animation: cardShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes cardShake {
+      10%, 90% { transform: translateX(-4px); }
+      20%, 80% { transform: translateX(6px); }
+      30%, 50%, 70% { transform: translateX(-7px); }
+      40%, 60% { transform: translateX(7px); }
+    }
+
+    .heart-emblem {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 77, 126, 0.28) 0%, rgba(255, 77, 126, 0.04) 70%);
+      box-shadow: 0 0 32px rgba(255, 68, 122, 0.38);
+      animation: heartbeat 1.45s ease-in-out infinite;
+    }
+
+    .heart-emblem svg {
+      width: 30px;
+      height: 30px;
+      fill: url(#heartGrad);
+      filter: drop-shadow(0 0 10px rgba(255, 77, 126, 0.85));
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.13); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.09); }
+      70% { transform: scale(1); }
+    }
+
+    .gate-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: #fff5f8;
+      text-shadow: 0 0 22px rgba(255, 110, 155, 0.45);
+      margin-bottom: 6px;
+    }
+
+    .gate-subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .gate-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .name-input {
+      width: 100%;
+      height: 50px;
+      padding: 0 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 160, 195, 0.28);
+      background: rgba(10, 3, 10, 0.65);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      text-align: center;
+      letter-spacing: 0.5px;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .name-input::placeholder {
+      color: rgba(255, 208, 224, 0.45);
+    }
+
+    .name-input:focus {
+      border-color: rgba(255, 102, 148, 0.8);
+      box-shadow: 0 0 0 3px rgba(255, 77, 126, 0.18), 0 0 20px rgba(255, 77, 126, 0.2);
+    }
+
+    .unlock-btn {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff3e75 0%, #d92662 55%, #b81d58 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow:
+        0 10px 28px rgba(255, 56, 114, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .unlock-btn:active {
+      transform: scale(0.98);
+    }
+
+    .unlock-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .gate-status {
+      min-height: 20px;
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: #ff9cb8;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .gate-status.visible {
+      opacity: 1;
+    }
+
+    /* ================= PHOTO SLIDES STAGE ================= */
+    .slides-stage {
+      padding: 0;
+      background: transparent;
+    }
+
+    .top-progress {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(360px, calc(100% - 36px));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      z-index: 6;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      pointer-events: none;
+    }
+
+    .top-progress.visible {
+      opacity: 1;
+    }
+
+    .prog-seg {
+      height: 2.5px;
+      border-radius: 999px;
+      background: rgba(255, 220, 232, 0.22);
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff7aa8, #ffd88a);
+      box-shadow: 0 0 10px rgba(255, 130, 170, 0.8);
+    }
+
+    .prog-seg.done .prog-fill {
+      width: 100%;
+      transition: none;
+    }
+
+    .prog-seg.running .prog-fill {
+      width: 100%;
+      transition: width var(--slide-dur, 4300ms) linear;
+    }
+
+    .slide-shell {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(40px, env(safe-area-inset-top)) 18px max(34px, env(safe-area-inset-bottom));
+      gap: 22px;
+    }
+
+    .photo-frame {
+      position: relative;
+      width: 100%;
+      max-height: calc(100dvh - 170px);
+      aspect-ratio: 3 / 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 24px;
+      overflow: hidden;
+      background: rgba(12, 3, 12, 0.35);
+      border: 1px solid rgba(255, 175, 204, 0.24);
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.72),
+        0 0 55px rgba(255, 77, 126, 0.22);
+      opacity: 0;
+      transform: scale(0.97);
+      transition: opacity 0.85s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-frame.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transform: scale(1);
+      transition: transform 4.6s ease-out;
+    }
+
+    .photo-frame.kenburns img {
+      transform: scale(1.06);
+    }
+
+    .photo-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 62%, rgba(10, 2, 10, 0.45) 100%),
+        linear-gradient(to top, rgba(10, 2, 10, 0.42) 0%, transparent 25%);
+    }
+
+    .slide-caption {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(28px, 6.8vw, 38px);
+      line-height: 1.2;
+      letter-spacing: 0.6px;
+      text-align: center;
+      color: #fff6f9;
+      text-shadow:
+        0 2px 18px rgba(0, 0, 0, 0.85),
+        0 0 28px rgba(255, 92, 142, 0.72),
+        0 0 46px rgba(255, 210, 140, 0.35);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.9s ease 0.25s, transform 0.9s ease 0.25s;
+    }
+
+    .slide-caption.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= FINALE STAGE (4th IMAGE + MOVIE CREDITS) ================= */
+    .finale-stage {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .finale-photo-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(18px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom));
+      opacity: 0.28;
+      filter: blur(2.5px) brightness(0.76);
+      transform: scale(1.03);
+      transition:
+        opacity 2.4s ease,
+        filter 2.4s ease,
+        transform 2.8s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .finale-photo-wrap.clear-reveal {
+      opacity: 1;
+      filter: blur(0px) brightness(1.02) contrast(1.02);
+      transform: scale(1);
+    }
+
+    .finale-photo-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 20px;
+      box-shadow:
+        0 24px 80px rgba(0, 0, 0, 0.72),
+        0 0 60px rgba(255, 165, 120, 0.22);
+    }
+
+    .finale-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(12, 3, 12, 0.42) 0%, rgba(7, 2, 8, 0.78) 100%);
+      opacity: 1;
+      transition: opacity 2.2s ease;
+    }
+
+    .finale-scrim.hidden-scrim {
+      opacity: 0;
+    }
+
+    /* Movie credits upward scroll viewport */
+    .credits-viewport {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 680px;
+      height: 100%;
+      padding: 0 24px;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%);
+      opacity: 1;
+      transition: opacity 1.4s ease;
+    }
+
+    .credits-viewport.fade-out {
+      opacity: 0;
+    }
+
+    .credits-track {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 44px;
+      padding-bottom: 120px;
+      will-change: transform;
+    }
+
+    .credit-block {
+      max-width: 560px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(24px, 5.8vw, 34px);
+      line-height: 1.48;
+      font-weight: 600;
+      color: #fff6f9;
+      text-shadow:
+        0 2px 14px rgba(0, 0, 0, 0.92),
+        0 0 24px rgba(255, 110, 155, 0.48);
+      white-space: pre-line;
+    }
+
+    .credit-block.lead {
+      font-style: italic;
+      color: #ffeaf2;
+    }
+
+    .credit-block.heart {
+      color: #fff7fa;
+    }
+
+    .credit-block.promise {
+      font-style: italic;
+      color: #ffdbe8;
+    }
+
+    .credit-block.gold {
+      font-size: clamp(30px, 7.2vw, 44px);
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #ffe39b;
+      text-shadow:
+        0 2px 18px rgba(0, 0, 0, 0.92),
+        0 0 32px rgba(255, 200, 96, 0.65);
+    }
+
+    .credit-block.forever {
+      letter-spacing: 0.8px;
+      color: #ffffff;
+    }
+
+    .big-name-wrap {
+      margin-top: 34px;
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .big-name {
+      font-family: 'Great Vibes', 'Cormorant Garamond', cursive;
+      font-size: clamp(68px, 18vw, 116px);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #fffaf0 0%, #ffd88a 48%, #ff85ad 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter:
+        drop-shadow(0 4px 16px rgba(0, 0, 0, 0.9))
+        drop-shadow(0 0 28px rgba(255, 94, 146, 0.78));
+      transition: transform 0.8s ease, filter 0.8s ease;
+    }
+
+    .big-name.pulse-glow {
+      transform: scale(1.06);
+      filter:
+        drop-shadow(0 4px 18px rgba(0, 0, 0, 0.95))
+        drop-shadow(0 0 42px rgba(255, 115, 165, 0.95));
+    }
+
+    /* Discreet bottom controls (only visible after full clear reveal & sound button) */
+    .corner-controls {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      right: 16px;
+      z-index: 9;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    .corner-controls.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ctrl-pill {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 200, 220, 0.28);
+      background: rgba(16, 4, 15, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff2f6;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .ctrl-pill:hover {
+      background: rgba(34, 8, 30, 0.78);
+    }
+
+    .ctrl-pill:active {
+      transform: scale(0.95);
+    }
+
+    .ctrl-pill.hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff7aa8" />
+        <stop offset="55%" stop-color="#ff3870" />
+        <stop offset="100%" stop-color="#c9184a" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="ambient-aura"></div>
+  <div id="photo-ambient"></div>
+  <canvas id="hearts-canvas"></canvas>
+  <canvas id="hearts-fg-canvas"></canvas>
+
+  <!-- Stage 0: Name Gate -->
+  <section id="gate-stage" class="stage active" aria-label="Unlock">
+    <div id="gate-card" class="gate-card">
+      <div class="heart-emblem" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg>
+      </div>
+      <h1 class="gate-title">For Someone Special</h1>
+      <p class="gate-subtitle">Enter your name to open this moment</p>
+      <form id="gate-form" class="gate-form" autocomplete="off">
+        <input
+          id="name-input"
+          class="name-input"
+          type="text"
+          placeholder="Enter your name"
+          aria-label="Enter your name"
+          autocomplete="off"
+          autocapitalize="words"
+          spellcheck="false"
+          required
+        />
+        <button id="unlock-btn" class="unlock-btn" type="submit">Open ✨</button>
+      </form>
+      <div id="gate-status" class="gate-status" role="status"></div>
+    </div>
+  </section>
+
+  <!-- Top 3-segment progress bar for the 3 slides -->
+  <div id="top-progress" class="top-progress" aria-hidden="true">
+    <div class="prog-seg"><div class="prog-fill"></div></div>
+    <div class="prog-seg"><div class="prog-fill"></div></div>
+    <div class="prog-seg"><div class="prog-fill"></div></div>
+  </div>
+
+  <!-- Stage 1: 3 Photo Slides -->
+  <section id="slides-stage" class="stage slides-stage" aria-label="Memories">
+    <div class="slide-shell">
+      <div id="photo-frame" class="photo-frame">
+        <img id="slide-img" alt="" draggable="false" />
+        <div class="photo-vignette"></div>
+      </div>
+      <p id="slide-caption" class="slide-caption"></p>
+    </div>
+  </section>
+
+  <!-- Stage 2: 4th Image Lite Background -> Movie Credits -> Clear Reveal -->
+  <section id="finale-stage" class="stage finale-stage" aria-label="Finale">
+    <div id="finale-photo-wrap" class="finale-photo-wrap">
+      <img id="finale-img" alt="" draggable="false" />
+    </div>
+    <div id="finale-scrim" class="finale-scrim"></div>
+    <div id="credits-viewport" class="credits-viewport">
+      <div id="credits-track" class="credits-track"></div>
+    </div>
+  </section>
+
+  <!-- Discreet Audio & Replay Controls -->
+  <div id="corner-controls" class="corner-controls">
+    <button id="replay-btn" class="ctrl-pill hidden" type="button">↺ Replay</button>
+    <button id="mute-btn" class="ctrl-pill" type="button" aria-label="Toggle Music">🔊</button>
+  </div>
+
+  <audio id="bg-audio" playsinline loop preload="auto"></audio>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Basic client-side anti-save / anti-inspect deterrents
+      document.addEventListener('contextmenu', (e) => e.preventDefault());
+      document.addEventListener('dragstart', (e) => e.preventDefault());
+      document.addEventListener('keydown', (e) => {
+        const k = e.key ? e.key.toUpperCase() : '';
+        if (
+          k === 'F12' ||
+          (e.ctrlKey && e.shiftKey && (k === 'I' || k === 'J' || k === 'C')) ||
+          (e.ctrlKey && (k === 'U' || k === 'S'))
+        ) {
+          e.preventDefault();
+        }
+      });
+
+      const PBKDF2_ITERS = 350000;
+      // Minimal 0.05s silent WAV to synchronously unlock mobile autoplay on tap
+      const SILENT_WAV =
+        'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+      const gateStage = document.getElementById('gate-stage');
+      const gateCard = document.getElementById('gate-card');
+      const gateForm = document.getElementById('gate-form');
+      const nameInput = document.getElementById('name-input');
+      const unlockBtn = document.getElementById('unlock-btn');
+      const gateStatus = document.getElementById('gate-status');
+
+      const topProgress = document.getElementById('top-progress');
+      const progSegs = Array.from(topProgress.querySelectorAll('.prog-seg'));
+
+      const photoAmbient = document.getElementById('photo-ambient');
+      const slidesStage = document.getElementById('slides-stage');
+      const photoFrame = document.getElementById('photo-frame');
+      const slideImg = document.getElementById('slide-img');
+      const slideCaption = document.getElementById('slide-caption');
+
+      const finaleStage = document.getElementById('finale-stage');
+      const finalePhotoWrap = document.getElementById('finale-photo-wrap');
+      const finaleImg = document.getElementById('finale-img');
+      const finaleScrim = document.getElementById('finale-scrim');
+      const creditsViewport = document.getElementById('credits-viewport');
+      const creditsTrack = document.getElementById('credits-track');
+
+      const cornerControls = document.getElementById('corner-controls');
+      const replayBtn = document.getElementById('replay-btn');
+      const muteBtn = document.getElementById('mute-btn');
+      const bgAudio = document.getElementById('bg-audio');
+
+      // ================= GLOWING HEARTS ENGINE =================
+      const canvas = document.getElementById('hearts-canvas');
+      const ctx = canvas.getContext('2d');
+      const fgCanvas = document.getElementById('hearts-fg-canvas');
+      const fgCtx = fgCanvas.getContext('2d');
+      let W = 0;
+      let H = 0;
+      let DPR = 1;
+      const heartSprites = [];
+      const ambientHearts = [];
+      const fgHearts = [];
+      const stardust = [];
+      const burstHearts = [];
+
+      function buildHeartSprite(color, glowColor, size) {
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const c = off.getContext('2d');
+        c.translate(size / 2, size / 2);
+        const s = size * 0.27;
+        c.shadowColor = glowColor;
+        c.shadowBlur = size * 0.28;
+        c.fillStyle = color;
+        c.beginPath();
+        c.moveTo(0, s * 0.88);
+        c.bezierCurveTo(-s * 1.35, -s * 0.05, -s * 0.72, -s * 1.25, 0, -s * 0.44);
+        c.bezierCurveTo(s * 0.72, -s * 1.25, s * 1.35, -s * 0.05, 0, s * 0.88);
+        c.closePath();
+        c.fill();
+        // Inner warm core glow
+        c.shadowBlur = 0;
+        c.globalAlpha = 0.45;
+        c.fillStyle = '#fff5f8';
+        c.beginPath();
+        c.arc(-s * 0.26, -s * 0.28, s * 0.16, 0, Math.PI * 2);
+        c.fill();
+        return off;
+      }
+
+      const PALETTE = [
+        ['#ff3b72', 'rgba(255, 59, 114, 0.95)'],
+        ['#ff6b9d', 'rgba(255, 107, 157, 0.92)'],
+        ['#ff94b8', 'rgba(255, 148, 184, 0.88)'],
+        ['#ffd480', 'rgba(255, 212, 128, 0.85)'],
+      ];
+      for (const [col, glow] of PALETTE) {
+        heartSprites.push(buildHeartSprite(col, glow, 96));
+      }
+
+      function resizeCanvas() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        fgCanvas.width = Math.floor(W * DPR);
+        fgCanvas.height = Math.floor(H * DPR);
+        fgCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+
+      function spawnAmbientHeart(randomY) {
+        const size = 16 + Math.random() * 38;
+        return {
+          x: Math.random() * W,
+          y: randomY ? Math.random() * H : H + size + Math.random() * 80,
+          size,
+          vy: -(0.35 + Math.random() * 0.7),
+          swayAmp: 0.25 + Math.random() * 0.55,
+          swayFreq: 0.006 + Math.random() * 0.012,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.34 + Math.random() * 0.52,
+          rot: (Math.random() - 0.5) * 0.35,
+          sprite: heartSprites[Math.floor(Math.random() * heartSprites.length)],
+        };
+      }
+
+      function spawnFgHeart(randomY) {
+        // Keep foreground glowing hearts drifting softly along outer margins
+        const leftSide = Math.random() < 0.5;
+        const marginX = leftSide ? Math.random() * (W * 0.16) : W - Math.random() * (W * 0.16);
+        const size = 14 + Math.random() * 22;
+        return {
+          x: marginX,
+          y: randomY ? Math.random() * H : H + size + Math.random() * 60,
+          size,
+          vy: -(0.4 + Math.random() * 0.65),
+          swayAmp: 0.2 + Math.random() * 0.35,
+          swayFreq: 0.008 + Math.random() * 0.01,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.28 + Math.random() * 0.32,
+          rot: (Math.random() - 0.5) * 0.3,
+          sprite: heartSprites[Math.floor(Math.random() * heartSprites.length)],
+        };
+      }
+
+      function spawnStardust(randomY) {
+        return {
+          x: Math.random() * W,
+          y: randomY ? Math.random() * H : H + 10,
+          r: 0.9 + Math.random() * 2.0,
+          vy: -(0.18 + Math.random() * 0.35),
+          phase: Math.random() * Math.PI * 2,
+          color: Math.random() > 0.35 ? '#ffb5ce' : '#ffe39b',
+        };
+      }
+
+      function initParticles() {
+        ambientHearts.length = 0;
+        fgHearts.length = 0;
+        stardust.length = 0;
+        const heartCount = Math.min(48, Math.max(24, Math.floor((W * H) / 21000)));
+        const fgCount = Math.min(12, Math.max(7, Math.floor(H / 90)));
+        const dustCount = Math.min(60, Math.max(30, Math.floor((W * H) / 16000)));
+        for (let i = 0; i < heartCount; i++) ambientHearts.push(spawnAmbientHeart(true));
+        for (let i = 0; i < fgCount; i++) fgHearts.push(spawnFgHeart(true));
+        for (let i = 0; i < dustCount; i++) stardust.push(spawnStardust(true));
+      }
+
+      function triggerHeartBurst(cx, cy, count = 26) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.2 + Math.random() * 3.8;
+          burstHearts.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.2,
+            size: 16 + Math.random() * 22,
+            life: 1,
+            decay: 0.011 + Math.random() * 0.012,
+            sprite: heartSprites[Math.floor(Math.random() * heartSprites.length)],
+          });
+        }
+      }
+
+      let tick = 0;
+      function animateHearts() {
+        tick++;
+        ctx.clearRect(0, 0, W, H);
+
+        // Soft stardust motes
+        for (let i = 0; i < stardust.length; i++) {
+          const d = stardust[i];
+          d.y += d.vy;
+          if (d.y < -12) Object.assign(d, spawnStardust(false));
+          const pulse = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(tick * 0.04 + d.phase));
+          ctx.globalAlpha = pulse;
+          ctx.fillStyle = d.color;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Ambient glowing hearts
+        for (let i = 0; i < ambientHearts.length; i++) {
+          const h = ambientHearts[i];
+          h.y += h.vy;
+          h.x += Math.sin(tick * h.swayFreq + h.phase) * h.swayAmp;
+          if (h.y < -h.size * 1.5) Object.assign(h, spawnAmbientHeart(false));
+          const shimmer = 0.8 + 0.2 * Math.sin(tick * 0.03 + h.phase);
+          ctx.save();
+          ctx.globalAlpha = h.alpha * shimmer;
+          ctx.translate(h.x, h.y);
+          ctx.rotate(h.rot + Math.sin(tick * 0.015 + h.phase) * 0.08);
+          ctx.drawImage(h.sprite, -h.size / 2, -h.size / 2, h.size, h.size);
+          ctx.restore();
+        }
+
+        // Celebratory burst hearts
+        for (let i = burstHearts.length - 1; i >= 0; i--) {
+          const b = burstHearts[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vy += 0.025;
+          b.vx *= 0.985;
+          b.life -= b.decay;
+          if (b.life <= 0) {
+            burstHearts.splice(i, 1);
+            continue;
+          }
+          const s = b.size * (0.65 + 0.45 * b.life);
+          ctx.globalAlpha = Math.max(0, b.life);
+          ctx.drawImage(b.sprite, b.x - s / 2, b.y - s / 2, s, s);
+        }
+
+        ctx.globalAlpha = 1;
+
+        // Delicate foreground edge glowing hearts
+        fgCtx.clearRect(0, 0, W, H);
+        for (let i = 0; i < fgHearts.length; i++) {
+          const fh = fgHearts[i];
+          fh.y += fh.vy;
+          fh.x += Math.sin(tick * fh.swayFreq + fh.phase) * fh.swayAmp;
+          if (fh.y < -fh.size * 1.5) Object.assign(fh, spawnFgHeart(false));
+          const shimmer = 0.75 + 0.25 * Math.sin(tick * 0.035 + fh.phase);
+          fgCtx.save();
+          fgCtx.globalAlpha = fh.alpha * shimmer;
+          fgCtx.translate(fh.x, fh.y);
+          fgCtx.rotate(fh.rot + Math.sin(tick * 0.015 + fh.phase) * 0.08);
+          fgCtx.drawImage(fh.sprite, -fh.size / 2, -fh.size / 2, fh.size, fh.size);
+          fgCtx.restore();
+        }
+        fgCtx.globalAlpha = 1;
+
+        requestAnimationFrame(animateHearts);
+      }
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        initParticles();
+      });
+      resizeCanvas();
+      initParticles();
+      animateHearts();
+
+      // ================= CRYPTO VAULT LOADER =================
+      let cachedVaultPromise = null;
+      function fetchVaultBytes() {
+        if (!cachedVaultPromise) {
+          cachedVaultPromise = fetch('vault.dat', { cache: 'no-store' }).then((res) => {
+            if (!res.ok) throw new Error('Vault unavailable');
+            return res.arrayBuffer();
+          });
+        }
+        return cachedVaultPromise;
+      }
+      // Preload encrypted ciphertext quietly so unlock feels instant
+      fetchVaultBytes().catch(() => {});
+
+      async function decryptVault(passphrase) {
+        const raw = new Uint8Array(await fetchVaultBytes());
+        const salt = raw.slice(0, 16);
+        const iv = raw.slice(16, 28);
+        const ciphertext = raw.slice(28);
+
+        const baseKey = await crypto.subtle.importKey(
+          'raw',
+          new TextEncoder().encode(passphrase),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        const aesKey = await crypto.subtle.deriveKey(
+          {
+            name: 'PBKDF2',
+            salt,
+            iterations: PBKDF2_ITERS,
+            hash: 'SHA-256',
+          },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+
+        const plainBuffer = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv },
+          aesKey,
+          ciphertext
+        );
+        return JSON.parse(new TextDecoder().decode(plainBuffer));
+      }
+
+      function dataUriToBlobUrl(dataUri) {
+        const comma = dataUri.indexOf(',');
+        const meta = dataUri.slice(0, comma);
+        const mime = (meta.match(/data:([^;]+)/) || ['', 'application/octet-stream'])[1];
+        const binStr = atob(dataUri.slice(comma + 1));
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        return URL.createObjectURL(new Blob([bytes], { type: mime }));
+      }
+
+      // ================= STORY ENGINE =================
+      let unlockedData = null;
+      let blobUrls = [];
+      let timers = [];
+      let rafCreditsId = null;
+      let runToken = 0;
+      let failCount = 0;
+      let lockedUntil = 0;
+
+      function clearTimers() {
+        timers.forEach((id) => clearTimeout(id));
+        timers = [];
+        if (rafCreditsId !== null) {
+          cancelAnimationFrame(rafCreditsId);
+          rafCreditsId = null;
+        }
+      }
+
+      function schedule(fn, ms, token) {
+        const id = setTimeout(() => {
+          if (token === runToken) fn();
+        }, ms);
+        timers.push(id);
+      }
+
+      function fadeAudioIn(targetVol = 0.95, durationMs = 1400) {
+        bgAudio.volume = 0;
+        const start = performance.now();
+        function step(now) {
+          const p = Math.min(1, Math.max(0, (now - start) / durationMs));
+          bgAudio.volume = Math.min(1, Math.max(0, targetVol * p));
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function startAudioPlayback() {
+        if (!unlockedData || !unlockedData.audioUrl) return;
+        if (bgAudio.src !== unlockedData.audioUrl) {
+          bgAudio.src = unlockedData.audioUrl;
+        }
+        bgAudio.loop = true;
+        bgAudio.currentTime = 0;
+        bgAudio.muted = false;
+        muteBtn.textContent = '🔊';
+        const playPromise = bgAudio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => fadeAudioIn(0.95, 1300)).catch(() => {});
+        } else {
+          fadeAudioIn(0.95, 1300);
+        }
+      }
+
+      function prepareAssets(data) {
+        blobUrls.forEach((u) => URL.revokeObjectURL(u));
+        blobUrls = [];
+
+        const audioUrl = dataUriToBlobUrl(data.audio);
+        blobUrls.push(audioUrl);
+
+        const slides = data.slides.map((s) => {
+          const url = dataUriToBlobUrl(s.img);
+          blobUrls.push(url);
+          const pre = new Image();
+          pre.src = url;
+          return { url, caption: s.caption, durationMs: s.durationMs || 4300 };
+        });
+
+        const finaleUrl = dataUriToBlobUrl(data.finale.img);
+        blobUrls.push(finaleUrl);
+        const preFinale = new Image();
+        preFinale.src = finaleUrl;
+
+        return {
+          title: data.title,
+          audioUrl,
+          slides,
+          finale: {
+            url: finaleUrl,
+            credits: data.finale.credits,
+            bigName: data.finale.bigName,
+          },
+        };
+      }
+
+      function showSlide(index, token) {
+        if (token !== runToken || !unlockedData) return;
+        const slides = unlockedData.slides;
+        if (index >= slides.length) {
+          startFinale(token);
+          return;
+        }
+
+        const slide = slides[index];
+
+        // Update 3-bar top progress
+        progSegs.forEach((seg, i) => {
+          seg.classList.remove('done', 'running');
+          seg.style.setProperty('--slide-dur', `${slide.durationMs}ms`);
+          void seg.offsetWidth;
+          if (i < index) seg.classList.add('done');
+          else if (i === index) seg.classList.add('running');
+        });
+
+        photoFrame.classList.remove('show', 'kenburns');
+        slideCaption.classList.remove('show');
+
+        const applySlide = () => {
+          if (token !== runToken) return;
+          photoAmbient.style.backgroundImage = `url("${slide.url}")`;
+          photoAmbient.classList.remove('clear-mode');
+          photoAmbient.classList.add('visible');
+          slideImg.src = slide.url;
+          slideCaption.textContent = slide.caption;
+          void photoFrame.offsetWidth;
+          photoFrame.classList.add('show', 'kenburns');
+          slideCaption.classList.add('show');
+        };
+
+        if (index === 0) {
+          applySlide();
+        } else {
+          // Brief soft dissolve between photos
+          schedule(applySlide, 320, token);
+        }
+
+        schedule(() => showSlide(index + 1, token), slide.durationMs, token);
+      }
+
+      function buildCreditsDOM(finale) {
+        creditsTrack.innerHTML = '';
+        finale.credits.forEach((item) => {
+          const p = document.createElement('p');
+          p.className = `credit-block ${item.style || ''}`;
+          p.textContent = item.text;
+          creditsTrack.appendChild(p);
+        });
+
+        const bigWrap = document.createElement('div');
+        bigWrap.className = 'big-name-wrap';
+        bigWrap.id = 'big-name-wrap';
+
+        const bigEl = document.createElement('div');
+        bigEl.className = 'big-name';
+        bigEl.id = 'big-name';
+        bigEl.textContent = finale.bigName;
+
+        bigWrap.appendChild(bigEl);
+        creditsTrack.appendChild(bigWrap);
+      }
+
+      function startFinale(token) {
+        if (token !== runToken || !unlockedData) return;
+        const { finale } = unlockedData;
+
+        // Hide slides stage & top progress, open finale stage
+        topProgress.classList.remove('visible');
+        slidesStage.classList.remove('active');
+
+        photoAmbient.style.backgroundImage = `url("${finale.url}")`;
+        photoAmbient.classList.remove('clear-mode');
+        photoAmbient.classList.add('visible');
+        finaleImg.src = finale.url;
+        finalePhotoWrap.classList.remove('clear-reveal');
+        finaleScrim.classList.remove('hidden-scrim');
+        creditsViewport.classList.remove('fade-out');
+
+        buildCreditsDOM(finale);
+
+        const viewH = creditsViewport.clientHeight || window.innerHeight;
+        const startY = viewH * 0.92;
+        creditsTrack.style.transform = `translate3d(0, ${startY}px, 0)`;
+
+        finaleStage.classList.add('active');
+
+        // Wait one layout frame so big name layout metrics are exact
+        requestAnimationFrame(() => {
+          if (token !== runToken) return;
+          const bigWrap = document.getElementById('big-name-wrap');
+          const bigNameEl = document.getElementById('big-name');
+          const targetCenterY =
+            viewH * 0.5 - (bigWrap.offsetTop + bigWrap.offsetHeight * 0.5);
+
+          const scrollDuration = 13800; // smooth movie credits roll
+          const scrollStart = performance.now();
+
+          function rollCredits(now) {
+            if (token !== runToken) return;
+            const t = Math.min(1, Math.max(0, (now - scrollStart) / scrollDuration));
+            // Smooth linear scroll with gentle ease-out as centerpiece name arrives in center
+            const eased =
+              t < 0.85
+                ? t / 0.85 * 0.92
+                : 0.92 + (1 - Math.pow(1 - (t - 0.85) / 0.15, 2)) * 0.08;
+            const y = startY + (targetCenterY - startY) * eased;
+            creditsTrack.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+
+            if (t < 1) {
+              rafCreditsId = requestAnimationFrame(rollCredits);
+            } else {
+              rafCreditsId = null;
+              // Centerpiece name has landed: glow pulse + heart burst
+              bigNameEl.classList.add('pulse-glow');
+              triggerHeartBurst(W * 0.5, H * 0.48, 30);
+
+              // Hold centerpiece briefly, then fade credits & reveal the final image clearly
+              schedule(() => {
+                creditsViewport.classList.add('fade-out');
+                finaleScrim.classList.add('hidden-scrim');
+                photoAmbient.classList.add('clear-mode');
+                finalePhotoWrap.classList.add('clear-reveal');
+
+                schedule(() => {
+                  replayBtn.classList.remove('hidden');
+                }, 1400, token);
+              }, 2300, token);
+            }
+          }
+
+          rafCreditsId = requestAnimationFrame(rollCredits);
+        });
+      }
+
+      function playStory(restartAudio = true) {
+        clearTimers();
+        runToken++;
+        const token = runToken;
+
+        if (unlockedData && unlockedData.title) {
+          document.title = unlockedData.title;
+        }
+
+        gateStage.classList.remove('active');
+        finaleStage.classList.remove('active');
+        replayBtn.classList.add('hidden');
+        cornerControls.classList.add('visible');
+
+        if (restartAudio) {
+          startAudioPlayback();
+        }
+
+        topProgress.classList.add('visible');
+        slidesStage.classList.add('active');
+        showSlide(0, token);
+      }
+
+      // ================= FORM UNLOCK HANDLER =================
+      gateForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const now = Date.now();
+        if (now < lockedUntil) {
+          const secs = Math.ceil((lockedUntil - now) / 1000);
+          gateStatus.textContent = `Please wait ${secs}s before trying again.`;
+          gateStatus.classList.add('visible');
+          return;
+        }
+
+        const candidate = nameInput.value.trim().toLowerCase();
+        if (!candidate) {
+          nameInput.focus();
+          return;
+        }
+
+        // Synchronously prime mobile audio inside the user's tap gesture before async decrypt
+        bgAudio.src = SILENT_WAV;
+        bgAudio.volume = 0.01;
+        bgAudio.play().catch(() => {});
+
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = 'Opening...';
+        gateStatus.classList.remove('visible');
+
+        try {
+          const plain = await decryptVault(candidate);
+          unlockedData = prepareAssets(plain);
+          failCount = 0;
+          nameInput.blur();
+          triggerHeartBurst(W * 0.5, H * 0.45, 34);
+          playStory(true);
+        } catch (_) {
+          bgAudio.pause();
+          bgAudio.removeAttribute('src');
+          failCount++;
+          if (failCount >= 3) {
+            const delaySec = Math.min(12, Math.pow(2, failCount - 2));
+            lockedUntil = Date.now() + delaySec * 1000;
+          }
+          gateCard.classList.remove('shake');
+          void gateCard.offsetWidth;
+          gateCard.classList.add('shake');
+          gateStatus.textContent = 'Sorry, this surprise is not for that name.';
+          gateStatus.classList.add('visible');
+          nameInput.value = '';
+          nameInput.focus();
+        } finally {
+          unlockBtn.disabled = false;
+          unlockBtn.textContent = 'Open ✨';
+        }
+      });
+
+      replayBtn.addEventListener('click', () => {
+        if (unlockedData) {
+          triggerHeartBurst(W * 0.5, H * 0.5, 20);
+          playStory(true);
+        }
+      });
+
+      muteBtn.addEventListener('click', () => {
+        if (!bgAudio.src) return;
+        bgAudio.muted = !bgAudio.muted;
+        muteBtn.textContent = bgAudio.muted ? '🔇' : '🔊';
+      });
+
+      window.addEventListener('pagehide', () => {
+        blobUrls.forEach((u) => URL.revokeObjectURL(u));
+        blobUrls = [];
+      });
+    })();
+  </script>
+</body>
+</html>
